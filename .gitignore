@@ -1,0 +1,9 @@
+.private/
+fotografias-originales/*
+!fotografias-originales/.gitkeep
+.env
+.env.*
+!.env.example
+node_modules/
+.supabase/
+.DS_Store
