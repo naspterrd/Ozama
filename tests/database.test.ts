@@ -45,11 +45,15 @@ await deny("insert into storage.objects(bucket_id,name) values('participant-phot
 await deny(`insert into public.team_members(user_id,display_name,role) values('${outsider}','Hack','admin')`);
 await db.exec(`set request.jwt.claim.sub='${editor}';`);
 assert((await scalar('select count(*)::int n from public.requests')).n===1,'Equipo lee solicitudes');
+await deny('delete from public.requests');
+await deny(`update public.requests set ministry_id=(select id from public.ministries where slug='dorcas')`);
 await db.exec("insert into storage.objects(bucket_id,name) values('participant-photos','pilot.jpg')");
 assert((await scalar('select count(*)::int n from storage.objects')).n===1,'Equipo lee Storage');
 await db.exec(`update public.team_members set role='admin' where user_id='${editor}';`);
 assert((await scalar(`select role from public.team_members where user_id='${editor}'`)).role==='editor','Sin escalamiento');
 await db.exec(`set request.jwt.claim.sub='${admin}';`);
+await deny('delete from public.requests');
+await deny(`update public.requests set ministry_id=(select id from public.ministries where slug='dorcas')`);
 await db.exec(`select public.remove_ministry('${ministry}')`);
 assert((await scalar(`select archived_at is not null archived from public.ministries where id='${ministry}'`)).archived,'Archivar con historial');
 await db.exec('reset role; set role anon; reset request.jwt.claim.sub;');
