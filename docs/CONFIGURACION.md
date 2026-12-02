@@ -2,6 +2,8 @@
 
 ## 1. Acceso y costo
 
+Estado actual: Supabase conectado y proyecto `ozama-studio` operativo dentro de la organización OZAMA STUDIO en Free. Las dos migraciones y el receptor privado ya están aplicados; no volver a ejecutarlos. Faltan usuarios Auth, interfaz y transporte de correo. Las instrucciones siguientes sirven para reproducir la instalación en otro proyecto.
+
 Conectar Supabase desde el directorio de plugins de ChatGPT (no compartir contraseñas ni claves por chat). Elegir el proyecto dedicado OZAMA STUDIO o crearlo en una organización **Free**, desde el panel; guardar contraseña en un gestor. Antes de crear, confirmar los cupos gratuitos disponibles. No habilitar Pro, complementos, dominio personalizado ni funciones de imagen de pago.
 
 GitHub dispone de un repositorio público vacío identificado durante la preparación; sólo publicar los archivos versionados. Los datos iniciales están fuera de Git en `.private/`. Netlify conectado, pero los sitios encontrados pertenecen a otros productos; no reutilizarlos automáticamente. No se creó un sitio ni se cambió una suscripción.
@@ -23,7 +25,7 @@ En Authentication, desactivar registro público para el piloto. Crear los dos us
 
 Ejecutar localmente el archivo excluido `.private/provision_initial.sql` en SQL Editor. Si falta alguno de los usuarios, la operación se revierte. Configura ambos como administradores y establece el correo receptor aprobado. Ese archivo nunca se sube a GitHub, Netlify ni a una carpeta pública. Para integrantes posteriores: crear usuario Auth y añadir `team_members` con su UUID desde una sesión administrativa; elegir `editor` o `admin`. Una futura interfaz debe llamar estas operaciones con la sesión del administrador, sin clave privilegiada en cliente.
 
-No se crearon cuentas Auth durante esta preparación. Los nombres/correos no están incluidos en las migraciones públicas. Para cambiar el receptor, el administrador llama `set_notification_email(p_email)`; aún no hay pantalla de administración.
+La conexión actual no ofrece operaciones de administración de usuarios Auth. No se crearon cuentas Auth durante esta preparación. Los nombres/correos no están incluidos en las migraciones públicas. Para cambiar el receptor, el administrador llama `set_notification_email(p_email)`; aún no hay pantalla de administración.
 
 ## 4. Formularios por ministerio
 
@@ -46,7 +48,7 @@ Guardar campos extra como texto. Para añadir un campo obligatorio actualizar `f
 
 Supabase Auth manda correos de autenticación, no notificaciones de nuevas solicitudes. La outbox requiere un worker/función con transporte configurado. El receptor Gmail no autoriza a enviar mensajes desde esa cuenta. Mantener las entradas `pending` hasta seleccionar un transporte gratuito y autorizar su conexión segura; no solicitar claves por chat. El worker futuro debe reclamar entradas, reintentar con límite, usar idempotencia y marcar `sent` sólo al confirmar aceptación del proveedor; una prueba de recepción en bandeja es necesaria antes de anunciar entrega.
 
-## 6. Comprobación real (pendiente de acceso)
+## 6. Comprobación real (SQL verificado; login, cargas y correo pendientes)
 
 Ejecutar en SQL Editor:
 
