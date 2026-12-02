@@ -86,6 +86,9 @@ revoke all on public.team_members,public.ministries,public.form_links,public.par
 grant select,insert,update,delete on public.team_members,public.ministries,public.form_links,public.participants,public.requests,public.request_participants,public.photos to authenticated;
 -- La eliminación de ministerios sólo pasa por la función que protege historial.
 revoke delete on public.ministries from authenticated;
+-- Historial inmutable: se archivan solicitudes, no se borran ni reasignan.
+revoke delete,update on public.requests from authenticated;
+grant update(payload,status) on public.requests to authenticated;
 
 create function public.remove_ministry(p_id uuid) returns text language plpgsql security definer set search_path='' as $$
 begin
