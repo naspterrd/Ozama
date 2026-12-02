@@ -2,12 +2,14 @@
 
 Base PostgreSQL para Supabase: 22 ministerios editables, equipo con roles, directorio reutilizable, formularios independientes, solicitudes, fototeca privada y cola de notificaciones. Idioma español; zona operativa America/Santo_Domingo.
 
-**Estado:** migraciones probadas localmente con PGlite (PostgreSQL embebido). No aplicadas a un proyecto Supabase remoto. No hay aplicación web ni envío de correo configurados en esta entrega. No contiene usuarios reales, fotografías ni datos de contacto.
+**Estado al 2 de diciembre de 2026:** proyecto Supabase creado en plan Free; ambas migraciones aplicadas. Verificados 22 ministerios, RLS, configuración de receptor privada y bucket privado. Pruebas locales con PGlite y pruebas SQL transaccionales en PostgreSQL 17 remoto aprobadas. Los dos usuarios Auth aún deben crearse desde el panel; no hay aplicación web ni transporte de correo configurados. Este repositorio no contiene usuarios reales, fotografías ni datos de contacto.
 
 ## Archivos
 
 - `supabase/migrations/202612020001_core.sql`: tablas, RLS, funciones y bucket privado.
 - `supabase/migrations/202612020002_ministries.sql`: listado inicial aprobado.
+- `docs/VERIFICACION.md`: alcance y resultado de las pruebas remotas.
+- `tests/remote-smoke.sql`: prueba transaccional para la instalación inicial, sin persistir datos de prueba.
 - `tests/database.test.ts`: pruebas de permisos y comportamiento con contratos mínimos de Auth/Storage.
 - `docs/CONFIGURACION.md`: instalación y verificaciones pendientes.
 
