@@ -1,0 +1,28 @@
+# OZAMA STUDIO — Infraestructura
+
+Base PostgreSQL para Supabase: 22 ministerios editables, equipo con roles, directorio reutilizable, formularios independientes, solicitudes, fototeca privada y cola de notificaciones. Idioma español; zona operativa America/Santo_Domingo.
+
+**Estado:** migraciones probadas localmente con PGlite (PostgreSQL embebido). No aplicadas a un proyecto Supabase remoto. No hay aplicación web ni envío de correo configurados en esta entrega. No contiene usuarios reales, fotografías ni datos de contacto.
+
+## Archivos
+
+- `supabase/migrations/202612020001_core.sql`: tablas, RLS, funciones y bucket privado.
+- `supabase/migrations/202612020002_ministries.sql`: listado inicial aprobado.
+- `tests/database.test.ts`: pruebas de permisos y comportamiento con contratos mínimos de Auth/Storage.
+- `docs/CONFIGURACION.md`: instalación y verificaciones pendientes.
+
+## Pruebas
+
+Instalar Deno 2 y ejecutar `deno task test`. La primera ejecución descarga únicamente PGlite, fijado en la dependencia. Las pruebas no necesitan cuentas, claves ni servicios de pago. Los contratos de Auth/Storage de las pruebas no sustituyen una prueba real de login y carga HTTP en Supabase.
+
+## Seguridad
+
+Usuarios anónimos sólo ejecutan `get_ministry_form` y `submit_request` con un token vigente. No pueden leer tablas. Usuarios autenticados sin pertenencia activa tampoco pueden leer datos. Administradores gestionan equipo y ministerios; editores gestionan solicitudes y directorio. La pertenencia se consulta en la base, no en metadatos modificables del usuario.
+
+El bucket `participant-photos` es privado: JPEG/PNG/WebP, hasta 5 MiB por archivo. Sólo equipo activo puede cargar/leer. Usar rutas UUID, sin nombres ni correos. Una URL firmada debe ser temporal (recomendación 60 segundos). No incluir `service_role` en el navegador.
+
+Los enlaces contienen 64 caracteres aleatorios; sólo su hash SHA-256 se persiste. Caducan en 180 días y rotarlos revoca el anterior. No registrar tokens en analítica ni logs. En la futura interfaz usar el fragmento `/solicitud#TOKEN`, leerlo en el cliente y enviar por POST a RPC; no parámetros en URL ni rutas que lleguen al servidor. Aplicar Referrer-Policy: no-referrer. Límite por enlace: 100 solicitudes en 24 horas, serializado en base de datos. No equivale a una protección completa contra abuso; añadir desafío gratuito antes de abrir el piloto a gran escala.
+
+El correo receptor está en un esquema privado; cada envío válido crea una entrada de outbox en la misma transacción. **En cola no significa correo entregado.** El transporte queda pendiente. Los formularios públicos todavía no aceptan fotografías; la carga de fototeca pertenece al equipo autenticado.
+
+Los campos base obligatorios son título, fecha/hora con zona, lugar, nombre y correo de contacto. `form_links.required_fields` permite añadir campos obligatorios de texto por ministerio. Los participantes y fotos se reutilizan internamente sin publicar el directorio.
