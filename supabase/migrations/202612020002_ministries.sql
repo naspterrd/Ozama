@@ -1,0 +1,25 @@
+begin;
+insert into public.ministries(name,slug) values
+('Ancianos','ancianos'),
+('Audiovisuales','audiovisuales'),
+('Club de Aventureros','club-de-aventureros'),
+('Club de Conquistadores','club-de-conquistadores'),
+('Comunicación','comunicacion'),
+('Concilio de Jóvenes','concilio-de-jovenes'),
+('Diáconos y Diaconisas','diaconos-y-diaconisas'),
+('Dorcas','dorcas'),
+('Escuela de Guías','escuela-de-guias'),
+('Escuela Sabática','escuela-sabatica'),
+('Ministerio de Adoración','ministerio-de-adoracion'),
+('Ministerio de Caballeros','ministerio-de-caballeros'),
+('Ministerio de Hogar y Familia','ministerio-de-hogar-y-familia'),
+('Ministerio de Jóvenes','ministerio-de-jovenes'),
+('Ministerio de la Mujer','ministerio-de-la-mujer'),
+('Ministerio de Mayordomía','ministerio-de-mayordomia'),
+('Ministerio de Oración','ministerio-de-oracion'),
+('Ministerio de Posibilidades y ADRA','ministerio-de-posibilidades-y-adra'),
+('Ministerio de Recepción / Ujieres / Hospitalidad','ministerio-de-recepcion-ujieres-hospitalidad'),
+('Ministerio Infantil','ministerio-infantil'),
+('Ministerios Personales','ministerios-personales'),
+('Salud y Temperancia','salud-y-temperancia');
+commit;
