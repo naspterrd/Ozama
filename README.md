@@ -26,3 +26,5 @@ Los enlaces contienen 64 caracteres aleatorios; sólo su hash SHA-256 se persist
 El correo receptor está en un esquema privado; cada envío válido crea una entrada de outbox en la misma transacción. **En cola no significa correo entregado.** El transporte queda pendiente. Los formularios públicos todavía no aceptan fotografías; la carga de fototeca pertenece al equipo autenticado.
 
 Los campos base obligatorios son título, fecha/hora con zona, lugar, nombre y correo de contacto. `form_links.required_fields` permite añadir campos obligatorios de texto por ministerio. Los participantes y fotos se reutilizan internamente sin publicar el directorio.
+
+Las solicitudes conservan su ministerio de origen: no se pueden eliminar ni reasignar mediante la API, tampoco como administrador de aplicación. Para retirarlas de la agenda se usa el estado `archivada`. Una eliminación excepcional de datos debe hacerse por el propietario de base con un procedimiento revisado.
