@@ -1,0 +1,4 @@
+{
+  "tasks": {"test": "deno run --allow-read --allow-env --allow-sys --allow-ffi tests/database.test.ts"},
+  "fmt": {"exclude": [".private", "fotografias-originales"]}
+}
