@@ -1,0 +1,31 @@
+# Verificación de infraestructura — 2 de diciembre de 2026
+
+Proyecto creado en organización OZAMA STUDIO con costo de creación confirmado en US$0/mes. Estado ACTIVE_HEALTHY y PostgreSQL 17.12. Ningún sitio Netlify desplegado ni servicio de pago activado.
+
+## Confirmado en la instancia real
+
+- Migraciones `ozama_core` y `ozama_initial_ministries` registradas.
+- 22 ministerios; 9 tablas de aplicación con RLS habilitado.
+- Receptor almacenado en `private.settings`, sin acceso anónimo.
+- Bucket `participant-photos`: privado; 5 MiB; JPEG, PNG, WebP.
+- Anónimo sin lectura de tablas personales; usuario autenticado externo sin datos ni administración.
+- Formulario sólo con token válido; campos obligatorios exigidos; revocación efectiva.
+- Solicitud válida y outbox pending creadas atómicamente durante prueba.
+- Prohibición de borrar solicitudes o cambiar su ministerio de origen.
+- Todos los datos temporales de prueba revertidos; base sin solicitudes ni tokens de prueba.
+
+La prueba `tests/remote-smoke.sql` usa los roles PostgreSQL reales anon/authenticated en una transacción de la conexión de administración. No es una prueba HTTP del frontend ni un inicio de sesión Auth. Se ejecutó sólo en la instalación vacía inicial; no repetir sobre ministerios/enlaces que ya hayan sido administrados sin adaptar la preparación.
+
+## Pendiente
+
+Crear los dos usuarios iniciales en Authentication y aplicar `.private/provision_initial.sql` para vincularlos al equipo. Actualmente Auth y equipo tienen 0 usuarios. Los datos personales de provisión nunca se publican en este repositorio.
+
+Probar login real, sesión del administrador/editor y cargas mediante Storage API. No se cargaron fotografías reales. Las pruebas locales de equipo/admin usan contratos mínimos Auth/Storage; las pruebas remotas sólo comprueban anonimato y usuario externo hasta disponer de usuarios reales.
+
+No se publicaron formularios web, ni se generaron enlaces reales para distribución, ni se configuró envío de correo. La cola no prueba recepción en bandeja. Los 22 formularios pueden habilitarse con `rotate_form_link` cuando exista un administrador autenticado y el frontend.
+
+## Avisos revisados de Supabase
+
+Los chequeos de seguridad, rendimiento y salud terminaron; no reportaron hallazgos críticos. Quedan avisos sobre funciones con privilegios controlados accesibles a anónimos/autenticados: los dos puntos de formulario requieren token, y las operaciones administrativas comprueban pertenencia y rol dentro de la función. Son accesos intencionales; no se cambió a SECURITY INVOKER porque impediría la recepción sin exponer tablas. Referencias: [funciones anónimas](https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable) y [funciones autenticadas](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable).
+
+Hay también [políticas de lectura superpuestas](https://supabase.com/docs/guides/database/database-linter?lint=0006_multiple_permissive_policies) en tres tablas: lectura de equipo y gestión de administrador. Es un aviso de rendimiento; ambas rutas exigen pertenencia activa. No se afirma que el informe esté libre de advertencias.
