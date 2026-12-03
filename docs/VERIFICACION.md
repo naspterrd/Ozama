@@ -57,3 +57,13 @@ La prueba remota `remote-carousel-smoke.sql` pasó: guardado/reintento idempoten
 Prueba local del editor con datos ficticios en navegador: añadir, editar, guardar, vista previa y controles de exportación. El exportador real generó un PNG y un ZIP que se inspeccionaron: cada PNG mide 1080 × 1440; el ZIP conserva nombre/orden y supera verificación CRC. Móvil 390 px sin desbordamiento horizontal. La prueba local no sustituye un recorrido de guardado HTTP con la sesión real del usuario.
 
 Advisors revisados: avisos de funciones privilegiadas son accesos intencionales con comprobación de pertenencia/token dentro del cuerpo. Las dos tablas privadas sin políticas deniegan acceso por diseño. Sigue desactivada la comprobación de contraseñas filtradas; no se cambió el plan ni se activaron servicios de pago. El directorio/fotografía y la entrega de correo continúan pendientes.
+
+## Fototeca y capas — etapa 1
+
+60 pruebas de dominio/DOM y suite PostgreSQL local aprobadas. Nuevas migraciones: private_photo_library y visual_layer_editor. Escena versionada con validación estricta de propiedades, coordenadas, colores, IDs y referencias privadas; lectura/guardado conserva capas y control de concurrencia. Las diapositivas anteriores aceptan escena nula.
+
+Revisión independiente corrigió: reintento de Storage400 Asset Already Exists, invalidación de fotos retenidas al recorrer el catálogo, controles de diapositivas omitidos en modo capas, desborde horizontal no detectado y recuperación de cambios descartados por Deshacer. Pruebas de regresión confirmadas.
+
+Navegador local con datos ficticios: registrar participante, seleccionar archivo PNG, preparar copia, elegir foto desde lista, convertir a capas, editar texto y alineación/tamaño, arrastrar/redimensionar, guardar y reabrir. Exportador real produjo PNG1080×1440 y ZIP con CRC válido. Vista móvil390px sin desbordamiento horizontal. Las fotos permanecen completas, sin recortar. La prueba local usa API ficticia y no sustituye la carga HTTP autenticada real de Storage; esa comprobación requiere sesión del usuario. No se solicitaron ni leyeron contraseñas.
+
+Prueba remota `tests/remote-layers-smoke.sql`: PASS en Supabase. Conserva escena, orden, coordenadas y opacidad; verifica reintento único, revisión obsoleta, propiedades desconocidas, permisos y rechazo de registro sin archivo. Se revirtieron todos los registros ficticios. Ningún objeto de Storage se insertó o eliminó mediante SQL.

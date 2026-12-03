@@ -32,3 +32,15 @@ Deno.test('ajusta el pie también al tamaño mínimo permitido',()=>{
  const result=layoutSlide(ctx,{...newSlide(),footer:'Palabra '.repeat(22)});
  a.equal(result.footer.size,22);a.equal(result.footer.fits,true);a.ok(result.footer.height<=90);
 });
+
+Deno.test('conserva la fotografía y plantilla elegida; rechaza referencias inválidas',()=>{
+ const photo=crypto.randomUUID();const source={id:crypto.randomUUID(),title:'Agenda',slides:[{...newSlide(),photo_id:photo,layout:'retrato'}]};
+ const saved=validateCarousel(source);a.equal(saved.slides[0].photo_id,photo);a.equal(saved.slides[0].layout,'retrato');
+ a.throws(()=>validateCarousel({...source,slides:[{...source.slides[0],photo_id:'https://example.test/foto.jpg'}]}));
+ a.throws(()=>validateCarousel({...source,slides:[{...source.slides[0],layout:'desconocida'}]}));
+});
+Deno.test('la plantilla de fotografía reserva espacio y centra mantiene su alineación',()=>{
+ const ctx={font:'',measureText(text){return {width:[...text].length*Number(this.font.match(/(\d+)px/)[1])*.54};}};
+ const photo=layoutSlide(ctx,{...newSlide(),layout:'retrato',photo_id:crypto.randomUUID()});a.ok(photo.photoRect);a.ok(photo.bodyY>=photo.photoRect.y+photo.photoRect.height);a.ok(photo.fits);
+ a.equal(layoutSlide(ctx,{...newSlide(),layout:'centrado'}).align,'center');
+});

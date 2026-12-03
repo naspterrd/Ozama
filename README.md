@@ -2,7 +2,7 @@
 
 Base PostgreSQL para Supabase: 22 ministerios editables, equipo con roles, directorio reutilizable, formularios independientes, solicitudes, fototeca privada y cola de notificaciones. Idioma español; zona operativa America/Santo_Domingo.
 
-**Estado al 3 de diciembre de 2026:** infraestructura Supabase aplicada, 22 ministerios y dos administradores activos. Aplicación de acceso y gestión de ministerios implementada: selección desplegable, alta, edición, responsables, disponibilidad, archivo/eliminación y modos claro/oscuro. Aplicación publicada y despliegue `ready` verificado en [ozama-studio.netlify.app](https://ozama-studio.netlify.app). Publicación manual; GitHub todavía no activa despliegues automáticos. Ya hay formularios individuales y bandeja de solicitudes con aprobación/rechazo. El editor de carruseles permite añadir, duplicar, ordenar y quitar diapositivas, guardar y exportar PNG/ZIP. El transporte de correo sigue pendiente. Este repositorio no contiene datos de usuarios ni fotografías personales.
+**Estado al 3 de diciembre de 2026:** infraestructura Supabase aplicada, 22 ministerios y dos administradores activos. Aplicación de acceso y gestión de ministerios implementada: selección desplegable, alta, edición, responsables, disponibilidad, archivo/eliminación y modos claro/oscuro. Aplicación publicada y despliegue `ready` verificado en [ozama-studio.netlify.app](https://ozama-studio.netlify.app). Publicación manual; GitHub todavía no activa despliegues automáticos. Ya hay formularios individuales y bandeja de solicitudes con aprobación/rechazo. El editor de carruseles permite añadir, duplicar, ordenar y quitar diapositivas, guardar y exportar PNG/ZIP. El editor visual añade capas independientes y la fototeca privada está integrada. El transporte de correo sigue pendiente. Este repositorio no contiene datos de usuarios ni fotografías personales.
 
 ## Archivos
 
@@ -35,7 +35,7 @@ Las solicitudes conservan su ministerio de origen: no se pueden eliminar ni reas
 
 Código en `src/`, publicación exclusivamente desde `web/`. `npm install && npm run build` con Node 22, o `deno install --allow-scripts=npm:esbuild && deno task build`. El archivo `web/assets/app.js` se genera y está excluido de Git. El cliente usa sólo una clave publicable; la autorización sigue en Supabase RLS.
 
-Pruebas: `deno task test:ui` (39 pruebas) y `deno task test` (integración PostgreSQL local). Los roles reales de ambas cuentas ya fueron probados por SQL. El login con sus contraseñas y las operaciones HTTP autenticadas requieren una sesión del usuario; no se solicitaron ni leyeron contraseñas.
+Pruebas: `deno task test:ui` (60 pruebas) y `deno task test` (integración PostgreSQL local). Los roles reales de ambas cuentas ya fueron probados por SQL. El login con sus contraseñas y las operaciones HTTP autenticadas requieren una sesión del usuario; no se solicitaron ni leyeron contraseñas.
 
 La interfaz permite elegir ministerios desde una lista. Escribir un nombre sólo se requiere para crear o renombrar un ministerio.
 
@@ -54,3 +54,13 @@ Entrar con cuenta del equipo → Carruseles → Nuevo carrusel → Añadir diapo
 Copiar actividad aprobada permite elegir una solicitud desde una lista; sólo copia título, fecha/hora, lugar y nombre del ministerio. No incluye nombres ni correos de contacto. El editor actual usa composiciones tipográficas y el logotipo original; todavía no incluye fotografías ni generación creativa automática.
 
 `202612030002_carousels.sql` agrega tablas privadas por RLS y RPC de lectura completa y guardado atómico con revisión y clave de reintento. `tests/remote-carousel-smoke.sql` verifica 1001 diapositivas sin truncar, permisos y conflicto concurrente, con rollback. No hay un número fijo de diapositivas; el documento tiene límite práctico de 1 MB y el ZIP de 100 MiB.
+
+## Editor visual por capas — etapa 1
+
+En Carruseles, abrir o crear una diapositiva y elegir **Editar libremente por capas**. La conversión conserva textos, fotografía y logo como elementos independientes. Añadir texto, figura, logo o fotografía de Fototeca; seleccionar en la lista o en el lienzo. Arrastrar para mover, usar el tirador para cambiar tamaño o introducir medidas. Flechas mueven1px; Mayús+flechas10px. Se puede ordenar, bloquear, ocultar, duplicar, quitar, alinear al lienzo, cambiar opacidad y fondo. Textos: color, tamaño, negrita, cursiva, alineación y mayúsculas/minúsculas. Deshacer/rehacer conserva hasta50 estados durante la edición; al descartar o reabrir comienza con la versión cargada.
+
+Guardar carrusel conserva escenas completas en Supabase con el mismo control de revisión/reintento. No hay llamadas a ChatGPT por cada edición. Descargar PNG/ZIP usa el mismo modelo; avisa de fotos ausentes o texto que excede su caja horizontal o verticalmente. Hasta100 capas por diapositiva, límite de documento1MiB y sin número fijo de diapositivas. Las diapositivas anteriores siguen disponibles sin convertirlas.
+
+Fototeca: registrar participante y cargar JPEG/PNG/WebP hasta5MiB; el navegador genera una copia de hasta1600px sin metadatos. Cada objeto usa UUID, es privado y se descarga mediante sesión; las URLs de memoria se liberan al salir. Los reintentos conservan archivo e identificador. Las imágenes no se publican en GitHub ni en web/. Los objetos registrados son inmutables y no se eliminan desde la interfaz para proteger diseños existentes.
+
+Esta etapa no incluye importación de tipografías, guías arrastrables, degradados, quitar fondos, retoque de color, PSD/AI ni integración de escritorio Adobe. Estas funciones corresponden a las etapas siguientes.

@@ -1,7 +1,7 @@
 {
   "tasks": {
     "test": "deno run --allow-read --allow-env --allow-sys --allow-ffi tests/database.test.ts",
-    "test:ui": "deno test --allow-read --allow-env --allow-sys tests/domain.test.js tests/ui.test.js tests/request-domain.test.js tests/request-ui.test.js tests/request-service.test.js tests/carousel-domain.test.js tests/carousel-ui.test.js",
+    "test:ui": "deno test --allow-read --allow-env --allow-sys tests/domain.test.js tests/ui.test.js tests/request-domain.test.js tests/request-ui.test.js tests/request-service.test.js tests/carousel-domain.test.js tests/carousel-ui.test.js tests/photo-ui.test.js tests/photo-service.test.js tests/photo-resources.test.js tests/layers.test.js tests/layer-ui.test.js",
     "build": "deno run --allow-read --allow-write --allow-env --allow-run --allow-sys scripts/build.mjs"
   },
   "fmt": {

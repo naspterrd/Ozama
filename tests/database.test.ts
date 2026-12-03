@@ -7,7 +7,7 @@ create schema auth; create schema storage;
 create table auth.users(id uuid primary key, email text);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
 create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
-create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text);
+create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text,metadata jsonb);
 alter table storage.objects enable row level security;
 grant usage on schema public,auth,storage to anon,authenticated;
 grant all on storage.objects to authenticated;
@@ -16,6 +16,8 @@ await db.exec(await Deno.readTextFile(new URL('../supabase/migrations/2026120200
 await db.exec(await Deno.readTextFile(new URL('../supabase/migrations/202612020002_ministries.sql',import.meta.url)));
 await db.exec(await Deno.readTextFile(new URL('../supabase/migrations/202612030001_requests.sql',import.meta.url)));
 await db.exec(await Deno.readTextFile(new URL('../supabase/migrations/202612030002_carousels.sql',import.meta.url)));
+await db.exec(await Deno.readTextFile(new URL('../supabase/migrations/202612030003_photos.sql',import.meta.url)));
+await db.exec(await Deno.readTextFile(new URL('../supabase/migrations/202612030004_layers.sql',import.meta.url)));
 const scalar = async (sql: string) => (await db.query(sql)).rows[0] as any;
 const deny = async (sql: string) => { let denied=false; try {await db.exec(sql);} catch {denied=true;} assert(denied,`Debe rechazar: ${sql.slice(0,90)}`); };
 assert((await scalar('select count(*)::int n from public.ministries')).n===22,'22 ministerios');
@@ -57,7 +59,7 @@ await deny(`update public.requests set status='rechazada' where id='${received}'
 await db.exec(`select public.review_request('${received}','pendiente','aprobada')`);
 await deny('delete from public.requests');
 await deny(`update public.requests set ministry_id=(select id from public.ministries where slug='dorcas')`);
-await db.exec("insert into storage.objects(bucket_id,name) values('participant-photos','pilot.jpg')");
+await db.exec("insert into public.participants(id,name,kind) values('60000000-0000-4000-8000-000000000001','Ejemplo','expositor'); insert into storage.objects(bucket_id,name) values('participant-photos','60000000-0000-4000-8000-000000000001/60000000-0000-4000-8000-000000000002.jpg')");
 assert((await scalar('select count(*)::int n from storage.objects')).n===1,'Equipo lee Storage');
 await db.exec(`update public.team_members set role='admin' where user_id='${editor}';`);
 assert((await scalar(`select role from public.team_members where user_id='${editor}'`)).role==='editor','Sin escalamiento');
@@ -119,5 +121,103 @@ await deny(`select public.save_carousel('${doc1}'::jsonb,2,'50000000-0000-4000-8
 await db.exec('reset role; set role anon; reset request.jwt.claim.sub;');
 await deny('select * from public.carousels');await deny('select * from public.carousel_slides');
 await db.exec('reset role;');
+await db.exec(`set role authenticated; set request.jwt.claim.sub='${admin}';`);
+const participant=(await scalar("insert into public.participants(name,kind) values('Participante ficticio','expositor') returning id")).id;
+const photoId=crypto.randomUUID(),photoPath=participant+'/'+photoId+'.png';
+await deny(`select public.register_photo('${photoId}','${participant}','${photoPath}',100,100,'Foto')`);
+await db.exec(`insert into storage.objects(bucket_id,name,metadata) values('participant-photos','${photoPath}','{"mimetype":"image/png","size":100}')`);
+const photo=(await scalar(`select public.register_photo('${photoId}','${participant}','${photoPath}',100,100,'Foto') data`)).data;
+assert(photo.id===photoId,'Registro tras confirmar objeto');
+assert((await scalar(`select public.register_photo('${photoId}','${participant}','${photoPath}',100,100,'Foto') data`)).data.id===photoId,'Registro de foto idempotente');
+const photoDoc=JSON.stringify({id:crypto.randomUUID(),title:'Agenda con foto',slides:[{...slide1,id:crypto.randomUUID(),photo_id:photoId,layout:'retrato'}]});
+const withPhoto=(await scalar(`select public.save_carousel('${photoDoc}'::jsonb,0,gen_random_uuid()) data`)).data;
+assert(withPhoto.slides[0].photo_id===photoId&&withPhoto.slides[0].layout==='retrato','Guarda fotografía y plantilla');
+assert((await scalar(`select public.get_carousel('${withPhoto.id}') data`)).data.slides[0].photo_id===photoId,'Reabre fotografía');
+await deny(`delete from public.photos where id='${photoId}'`);
+assert((await scalar(`with gone as (delete from storage.objects where name='${photoPath}' returning id) select count(*)::int n from gone`)).n===0,'No elimina objeto usado');
+// Una escena se conserva por completo y en orden, incluidas coordenadas fraccionarias.
+const scene = {
+  version: 1, background: '#123456', elements: [
+    { id: '70000000-0000-4000-8000-000000000001', type: 'shape', name: 'Fondo', x: 0, y: 0, width: 1080, height: 1440, opacity: 0.3, locked: true, hidden: false, color: '#f0e1d2' },
+    { id: '70000000-0000-4000-8000-000000000002', type: 'photo', name: 'Retrato', x: 600.25, y: 120.5, width: 300, height: 500, opacity: 0.75, locked: false, hidden: false, photo_id: photoId },
+    { id: '70000000-0000-4000-8000-000000000003', type: 'text', name: 'Título', x: 30, y: 50, width: 500, height: 200, opacity: 1, locked: false, hidden: false, text: 'Agenda del equipo', fontSize: 64, fontFamily: 'serif', weight: 'bold', italic: true, align: 'center', color: '#ffffff', lineHeight: 1.25 },
+    { id: '70000000-0000-4000-8000-000000000004', type: 'logo', name: 'Logotipo', x: 900, y: 1260, width: 160, height: 160, opacity: 0, locked: false, hidden: true },
+  ],
+};
+const sceneDoc = { id: crypto.randomUUID(), title: 'Agenda por capas', slides: [{ ...slide1, id: crypto.randomUUID(), photo_id: photoId, layout: 'retrato', scene }] };
+const sqlJson = (value: unknown) => JSON.stringify(value).replaceAll("'", "''");
+const sceneSaveKey = crypto.randomUUID();
+const sceneSaved = (await scalar(`select public.save_carousel('${sqlJson(sceneDoc)}'::jsonb,0,'${sceneSaveKey}') data`)).data;
+assert(sceneSaved.slides[0].scene?.elements.length === 4, 'Guarda todas las capas de la escena');
+assert(sceneSaved.slides[0].scene.elements[1].id === '70000000-0000-4000-8000-000000000002' && sceneSaved.slides[0].scene.elements[2].type === 'text', 'Conserva el orden de apilado');
+assert(sceneSaved.slides[0].scene.elements[1].x === 600.25 && sceneSaved.slides[0].scene.elements[1].y === 120.5 && sceneSaved.slides[0].scene.elements[1].opacity === 0.75, 'Conserva posición y opacidad de fotografía');
+assert(sceneSaved.slides[0].scene.elements[3].opacity === 0 && sceneSaved.slides[0].scene.elements[3].hidden && sceneSaved.slides[0].scene.elements[0].locked, 'Conserva estados visibles y bloqueados');
+const sceneRetry = (await scalar(`select public.save_carousel('${sqlJson(sceneDoc)}'::jsonb,0,'${sceneSaveKey}') data`)).data;
+assert(sceneRetry.revision === 1, 'Reintentar una escena no crea otra revisión');
+await deny(`select public.save_carousel('${sqlJson({ ...sceneDoc, slides: [{ ...sceneDoc.slides[0], scene: { ...scene, background: '#654321' } }] })}'::jsonb,1,'${sceneSaveKey}')`);
+const sceneRead = (await scalar(`select public.get_carousel('${sceneDoc.id}') data`)).data;
+assert(sceneRead.slides[0].scene.background === '#123456' && sceneRead.slides[0].scene.elements[2].text === 'Agenda del equipo' && sceneRead.slides[0].scene.elements[2].fontSize === 64, 'Reabre fondo y formato de texto');
+assert(sceneRead.slides[0].photo_id === photoId && sceneRead.slides[0].layout === 'retrato' && sceneRead.slides[0].title === 'Agenda', 'Escena conserva los campos anteriores');
+const movedScene = { ...scene, elements: [scene.elements[3], { ...scene.elements[1], x: 700, opacity: 0.5 }, scene.elements[2], scene.elements[0]] };
+const movedDoc = { ...sceneDoc, slides: [{ ...sceneDoc.slides[0], scene: movedScene }] };
+const movedSaved = (await scalar(`select public.save_carousel('${sqlJson(movedDoc)}'::jsonb,1,gen_random_uuid()) data`)).data;
+assert(movedSaved.revision === 2 && movedSaved.slides[0].scene.elements[0].type === 'logo' && movedSaved.slides[0].scene.elements[1].x === 700 && movedSaved.slides[0].scene.elements[1].opacity === 0.5, 'Guarda reordenado y desplazamiento con revisión');
+await deny(`select public.save_carousel('${sqlJson(sceneDoc)}'::jsonb,1,gen_random_uuid())`);
+assert((await scalar(`select public.get_carousel('${sceneDoc.id}') data`)).data.slides[0].scene.elements[0].type === 'logo', 'Conflicto no reemplaza la escena guardada');
+// Cada rechazo debe ser atómico: el documento anterior sigue intacto.
+const rejectScene = async (badScene: unknown, reason: string) => {
+  const invalidDoc = { ...sceneDoc, slides: [{ ...sceneDoc.slides[0], scene: badScene }] };
+  await deny(`select public.save_carousel('${sqlJson(invalidDoc)}'::jsonb,2,gen_random_uuid())`);
+  assert((await scalar(`select revision from public.carousels where id='${sceneDoc.id}'`)).revision === 2, reason);
+};
+await rejectScene({ ...scene, version: 2 }, 'Rechaza versión desconocida sin guardar');
+await rejectScene({ ...scene, background: 'red' }, 'Rechaza fondo sin color hexadecimal');
+await rejectScene({ ...scene, elements: {} }, 'Rechaza colección de capas inválida');
+await rejectScene({ ...scene, publicUrl: 'https://example.test/private.jpg' }, 'Rechaza URL desconocida en escena');
+await rejectScene({ ...scene, elements: [{ ...scene.elements[1], url: 'https://example.test/private.jpg' }] }, 'Rechaza URL desconocida en capa');
+await rejectScene({ ...scene, elements: [{ ...scene.elements[0], id: 'a0000000-0000-4000-8000-000000000001' }, { ...scene.elements[0], id: 'A0000000-0000-4000-8000-000000000001' }] }, 'Rechaza identificadores UUID duplicados');
+await rejectScene({ ...scene, elements: [{ ...scene.elements[1], photo_id: crypto.randomUUID() }] }, 'Rechaza referencia a foto inexistente');
+await rejectScene({ ...scene, elements: [{ ...scene.elements[3], id: 'no-es-uuid' }] }, 'Rechaza identificador inválido');
+await rejectScene({ ...scene, elements: [{ ...scene.elements[3], type: 'video' }] }, 'Rechaza tipo de capa desconocido');
+await rejectScene({ ...scene, elements: [{ ...scene.elements[3], name: 'a'.repeat(81) }] }, 'Rechaza nombre de capa demasiado largo');
+for (const patch of [{ x: -1 }, { y: -1 }, { x: 'NaN' }, { width: 19 }, { height: 19 }, { x: 1000, width: 100 }, { y: 1400, height: 100 }, { opacity: -0.01 }, { opacity: 1.01 }, { locked: 'false' }, { hidden: null }]) {
+  await rejectScene({ ...scene, elements: [{ ...scene.elements[3], ...patch }] }, 'Rechaza geometría, opacidad o estado no válido');
+}
+for (const patch of [{ text: 'a'.repeat(4001) }, { fontSize: 11 }, { fontSize: 201 }, { fontFamily: 'https://example.test/font.woff' }, { weight: 'heavy' }, { italic: 'true' }, { align: 'middle' }, { color: '#fff' }, { lineHeight: 0.9 }, { lineHeight: 2.1 }]) {
+  await rejectScene({ ...scene, elements: [{ ...scene.elements[2], ...patch }] }, 'Rechaza formato de texto no válido');
+}
+await rejectScene({ ...scene, elements: [{ ...scene.elements[0], color: '#gggggg' }] }, 'Rechaza color de forma no válido');
+await rejectScene({ ...scene, elements: Array.from({ length: 101 }, () => ({ ...scene.elements[3], id: crypto.randomUUID() })) }, 'Limita la escena a cien capas');
+for (const field of ['id', 'type', 'name', 'x', 'y', 'width', 'height', 'opacity', 'locked', 'hidden']) {
+  const incomplete = { ...scene.elements[3] } as Record<string, unknown>;
+  delete incomplete[field];
+  await rejectScene({ ...scene, elements: [incomplete] }, 'Rechaza capa sin campo requerido: ' + field);
+}
+for (const field of ['text', 'fontSize', 'fontFamily', 'weight', 'italic', 'align', 'color', 'lineHeight']) {
+  const incomplete = { ...scene.elements[2] } as Record<string, unknown>;
+  delete incomplete[field];
+  await rejectScene({ ...scene, elements: [incomplete] }, 'Rechaza texto sin campo requerido: ' + field);
+}
+await rejectScene({ ...scene, elements: [{ ...scene.elements[3], color: '#ffffff' }] }, 'Logotipo no admite campos de otro tipo');
+const boundaryDoc = { ...sceneDoc, id: crypto.randomUUID(), slides: [{ ...slide1, id: crypto.randomUUID(), scene: { version: 1, background: '#ABCDEF', elements: Array.from({ length: 100 }, () => ({ ...scene.elements[3], id: crypto.randomUUID(), x: 1060, y: 1420, width: 20, height: 20 })) } }] };
+const boundarySaved = (await scalar(`select public.save_carousel('${sqlJson(boundaryDoc)}'::jsonb,0,gen_random_uuid()) data`)).data;
+assert(boundarySaved.slides[0].scene.elements.length === 100 && boundarySaved.slides[0].scene.elements[99].y === 1420, 'Permite cien capas y el tamaño mínimo en el borde del lienzo');
+const emptySceneDoc = { ...sceneDoc, id: crypto.randomUUID(), slides: [{ ...slide1, id: crypto.randomUUID(), scene: { version: 1, background: '#ffffff', elements: [] } }] };
+assert((await scalar(`select public.save_carousel('${sqlJson(emptySceneDoc)}'::jsonb,0,gen_random_uuid()) data`)).data.slides[0].scene.elements.length === 0, 'Permite escena vacía');
+const legacyDoc = { ...sceneDoc, id: crypto.randomUUID(), slides: [{ ...slide1, id: crypto.randomUUID() }, { ...slide2, id: crypto.randomUUID(), scene: null }] };
+const legacySaved = (await scalar(`select public.save_carousel('${sqlJson(legacyDoc)}'::jsonb,0,gen_random_uuid()) data`)).data;
+assert(legacySaved.slides.every((s: any) => s.scene === null), 'Diapositivas sin escena y escena nula conservan modo anterior');
+const oversizedDoc = { ...sceneDoc, id: crypto.randomUUID(), slides: Array.from({ length: 1100 }, () => ({ ...slide1, id: crypto.randomUUID(), body: 'x'.repeat(1000) })) };
+await deny(`select public.save_carousel('${sqlJson(oversizedDoc)}'::jsonb,0,gen_random_uuid())`);
+await db.exec(`set request.jwt.claim.sub='${outsider}';`);
+await deny(`select public.get_carousel('${sceneDoc.id}')`);
+await deny(`select public.save_carousel('${sqlJson(movedDoc)}'::jsonb,2,gen_random_uuid())`);
+assert((await scalar(`select count(*)::int n from public.carousel_slides where carousel_id='${sceneDoc.id}'`)).n === 0, 'Externo no lee escenas por tabla');
+await deny(`select private.validate_scene('${sqlJson(scene)}'::jsonb)`);
+await deny(`select public.register_photo('${photoId}','${participant}','${photoPath}',100,100,'Foto')`);
+assert((await scalar('select count(*)::int n from public.photos')).n===0,'Fotos privadas para externo');
+await db.exec('reset role;');
+assert((await scalar("select prosecdef from pg_proc where oid='private.validate_scene(jsonb)'::regprocedure")).prosecdef === false, 'Validador de escenas conserva privilegios del invocador');
+assert((await scalar("select has_function_privilege('authenticated','private.validate_scene(jsonb)','execute') allowed")).allowed === false, 'Cliente no ejecuta el validador privado');
 console.log('PASS: migraciones, 22 ministerios, RLS, validación, envío, archivo, revocación, bucket privado y cola.');
 await db.close();

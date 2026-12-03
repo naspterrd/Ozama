@@ -1,3 +1,4 @@
+import {mountPhotoLibrary} from './photo-library.js';
 import {mountCarousels} from './carousel-ui.js';
 import {mountLinkManager} from './link-manager.js';
 import {mountRequestInbox} from './request-inbox.js';
@@ -9,7 +10,7 @@ export function mountApp(root,api,{window:w=window}={}){
  const replaceRoot=(...nodes)=>{child?.destroy();child=null;root.replaceChildren(...nodes);};
  let epoch=0,identity=null,rows=[],members=[],mode='loading',note='',loadError=false,destroyed=false;
  const filters=new URL(w.location.href).searchParams;
- let view=['solicitudes','carruseles'].includes(filters.get('vista'))?filters.get('vista'):'ministerios';
+ let view=['solicitudes','carruseles','fototeca'].includes(filters.get('vista'))?filters.get('vista'):'ministerios';
  let selectedMinistry=filters.get('ministerio')||'',status=['todos','activos','inactivos','archivados'].includes(filters.get('estado'))?filters.get('estado'):'todos';
  const el=(tag,attrs={},...children)=>{
   const n=d.createElement(tag);
@@ -56,11 +57,12 @@ export function mountApp(root,api,{window:w=window}={}){
   if(mode==='denied'||mode==='logout-error'||mode==='auth-error'){
    replaceRoot(el('main',{class:'center-state',id:'main-content'},brand(),el('h1',{},mode==='denied'?'Cuenta sin acceso':mode==='logout-error'?'No se pudo cerrar la sesión':'No pudimos comprobar tu acceso'),el('p',{role:'alert'},mode==='denied'?'Tu cuenta no pertenece a un equipo activo. Contacta a la administración.':friendlyError({})),el('div',{class:'row-actions'},mode==='auth-error'?button('Reintentar',load,{class:'primary'}):null,button('Cerrar sesión',logout,{class:'quiet'}))));return;
   }
-  if(view==='carruseles')renderCarousels();else if(view==='solicitudes')renderInbox();else renderPanel();
+  if(view==='fototeca')renderPhotoLibrary();else if(view==='carruseles')renderCarousels();else if(view==='solicitudes')renderInbox();else renderPanel();
  }
  function shell(content,active='ministerios'){
-  return el('div',{class:'workspace'},el('header',{class:'topbar'},brand(),el('div',{class:'account-tools'},themeButton(),el('div',{class:'account'},el('strong',{},identity.member.display_name),el('span',{},identity.member.role==='admin'?'Administración':'Equipo de Comunicaciones')),button('Salir',logout,{class:'quiet'}))),el('main',{class:'main-content',id:'main-content'},el('nav',{class:'module-nav','aria-label':'Secciones de Ozama Studio'},button('Ministerios',()=>navigate(renderPanel),{class:'quiet','aria-current':active==='ministerios'?'page':null}),button('Solicitudes',()=>navigate(renderInbox),{class:'quiet',id:'nav-requests','aria-current':active==='solicitudes'?'page':null}),button('Carruseles',()=>navigate(renderCarousels),{class:'quiet',id:'nav-carousels','aria-current':active==='carruseles'?'page':null})),content),el('footer',{class:'app-footer'},el('span',{},'Somos Ozama, somos familia.'),el('span',{},'OZAMA STUDIO')));
+  return el('div',{class:'workspace'},el('header',{class:'topbar'},brand(),el('div',{class:'account-tools'},themeButton(),el('div',{class:'account'},el('strong',{},identity.member.display_name),el('span',{},identity.member.role==='admin'?'Administración':'Equipo de Comunicaciones')),button('Salir',logout,{class:'quiet'}))),el('main',{class:'main-content',id:'main-content'},el('nav',{class:'module-nav','aria-label':'Secciones de Ozama Studio'},button('Ministerios',()=>navigate(renderPanel),{class:'quiet','aria-current':active==='ministerios'?'page':null}),button('Solicitudes',()=>navigate(renderInbox),{class:'quiet',id:'nav-requests','aria-current':active==='solicitudes'?'page':null}),button('Carruseles',()=>navigate(renderCarousels),{class:'quiet',id:'nav-carousels','aria-current':active==='carruseles'?'page':null}),button('Fototeca',()=>navigate(renderPhotoLibrary),{class:'quiet',id:'nav-photos','aria-current':active==='fototeca'?'page':null})),content),el('footer',{class:'app-footer'},el('span',{},'Somos Ozama, somos familia.'),el('span',{},'OZAMA STUDIO')));
  }
+ function renderPhotoLibrary(){if(!identity)return;view='fototeca';const url=new URL(w.location.href);url.searchParams.set('vista','fototeca');w.history.replaceState(null,'',url);const t=epoch,host=el('div');replaceRoot(shell(host,'fototeca'));child=mountPhotoLibrary(host,api,{window:w,isCurrent:()=>valid(t)});}
  function navigate(action){if(child?.canLeave&&!child.canLeave())return;action();}
  function renderCarousels(){
   if(!identity)return;view='carruseles';const url=new URL(w.location.href);url.searchParams.set('vista','carruseles');w.history.replaceState(null,'',url);
