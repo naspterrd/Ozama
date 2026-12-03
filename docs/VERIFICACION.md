@@ -39,3 +39,11 @@ Frontend: 14 pruebas de dominio/DOM aprobadas; validan rechazo sin sesión, cuen
 Revisión visual del acceso en escritorio 1280×800 y móvil 390×844, claro/oscuro. Login real con contraseña todavía pendiente; no afirmar piloto completo ni carga real de fotografías ni entrega SMTP.
 
 Publicación final: Netlify reportó `ready` en producción, sitio https://ozama-studio.netlify.app. La versión publicada incluye el selector desplegable solicitado. Despliegue manual por API con sesión CLI existente, sin mostrar ni guardar credenciales. No está enlazado aún el despliegue automático desde GitHub.
+
+## Fase de solicitudes completada
+
+Migración activity_request_workflow aplicada en Supabase. 29 pruebas de dominio/DOM y la suite PostgreSQL local aprobadas. La revisión independiente encontró una página que quedaba vacía al aprobar el último pendiente; se corrigió con prueba que primero falló y luego pasó. También se comprobaron pérdida de conexión en formularios, rotación incierta y desmontaje de bandeja al cerrar sesión.
+
+`tests/remote-requests.sql` pasó en PostgreSQL real: recepción/reintento único, separación anónima, aprobación/rechazo/reapertura con autor y fecha, rechazo de revisión concurrente y revocación. Todos sus datos se revirtieron. El piloto HTTP anónimo de Escuela Sabática comprueba endpoint real y reintento idempotente; sus datos sintéticos se eliminan de forma acotada al recibo generado. El enlace piloto queda privado, nunca en Git.
+
+La interfaz de directorio/fotografías y el transporte de correo siguen pendientes. La outbox permanece pending; un recibo sólo confirma que la solicitud quedó registrada para revisión.

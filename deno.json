@@ -1,7 +1,7 @@
 {
   "tasks": {
     "test": "deno run --allow-read --allow-env --allow-sys --allow-ffi tests/database.test.ts",
-    "test:ui": "deno test --allow-read --allow-env --allow-sys tests/domain.test.js tests/ui.test.js",
+    "test:ui": "deno test --allow-read --allow-env --allow-sys tests/domain.test.js tests/ui.test.js tests/request-domain.test.js tests/request-ui.test.js tests/request-service.test.js",
     "build": "deno run --allow-read --allow-write --allow-env --allow-run --allow-sys scripts/build.mjs"
   },
   "fmt": {

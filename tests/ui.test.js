@@ -65,3 +65,6 @@ Deno.test('elige ministerio desde lista sin escribir y guarda identificador en U
  a.equal(new URL(t.w.location.href).searchParams.get('ministerio'),'a');
  t.app.destroy();
 });
+Deno.test('salir desmonta la bandeja e impide mostrar su respuesta tardía',async()=>{
+ let finish;const t=setup({requests:()=>new Promise(r=>finish=r)});await tick();t.root.querySelector('#nav-requests').click();t.emit('SIGNED_OUT',null);await tick();finish({rows:[{payload:{title:'Contacto reservado'}}],count:1});await tick();a.ok(t.root.querySelector('#login-form'));a.doesNotMatch(t.root.textContent,/Contacto reservado/);t.app.destroy();
+});

@@ -2,7 +2,7 @@
 
 Base PostgreSQL para Supabase: 22 ministerios editables, equipo con roles, directorio reutilizable, formularios independientes, solicitudes, fototeca privada y cola de notificaciones. Idioma español; zona operativa America/Santo_Domingo.
 
-**Estado al 3 de diciembre de 2026:** infraestructura Supabase aplicada, 22 ministerios y dos administradores activos. Aplicación de acceso y gestión de ministerios implementada: selección desplegable, alta, edición, responsables, disponibilidad, archivo/eliminación y modos claro/oscuro. Aplicación publicada y despliegue `ready` verificado en [ozama-studio.netlify.app](https://ozama-studio.netlify.app). Publicación manual; GitHub todavía no activa despliegues automáticos. No hay aún interfaz de solicitudes públicas ni transporte de correo. Este repositorio no contiene datos de usuarios ni fotografías personales.
+**Estado al 3 de diciembre de 2026:** infraestructura Supabase aplicada, 22 ministerios y dos administradores activos. Aplicación de acceso y gestión de ministerios implementada: selección desplegable, alta, edición, responsables, disponibilidad, archivo/eliminación y modos claro/oscuro. Aplicación publicada y despliegue `ready` verificado en [ozama-studio.netlify.app](https://ozama-studio.netlify.app). Publicación manual; GitHub todavía no activa despliegues automáticos. Ya hay formularios individuales y bandeja de solicitudes con aprobación/rechazo. El transporte de correo sigue pendiente. Este repositorio no contiene datos de usuarios ni fotografías personales.
 
 ## Archivos
 
@@ -35,6 +35,14 @@ Las solicitudes conservan su ministerio de origen: no se pueden eliminar ni reas
 
 Código en `src/`, publicación exclusivamente desde `web/`. `npm install && npm run build` con Node 22, o `deno install --allow-scripts=npm:esbuild && deno task build`. El archivo `web/assets/app.js` se genera y está excluido de Git. El cliente usa sólo una clave publicable; la autorización sigue en Supabase RLS.
 
-Pruebas: `deno task test:ui` (14 pruebas) y `deno task test` (integración PostgreSQL local). Los roles reales de ambas cuentas ya fueron probados por SQL. El login con sus contraseñas y las operaciones HTTP autenticadas requieren una sesión del usuario; no se solicitaron ni leyeron contraseñas.
+Pruebas: `deno task test:ui` (29 pruebas) y `deno task test` (integración PostgreSQL local). Los roles reales de ambas cuentas ya fueron probados por SQL. El login con sus contraseñas y las operaciones HTTP autenticadas requieren una sesión del usuario; no se solicitaron ni leyeron contraseñas.
 
 La interfaz permite elegir ministerios desde una lista. Escribir un nombre sólo se requiere para crear o renombrar un ministerio.
+
+## Formularios de actividades
+
+Administración: en Ministerios, Opciones → Enlace de solicitud. Generar, copiar, reemplazar o revocar; copiar es responsabilidad de quien administra y el token no puede recuperarse después de salir. El formulario usa un fragmento `#solicitud=...`, carga sólo el ministerio del enlace y permite enviar actividad, fecha/hora de Santo Domingo, lugar y contacto. Los datos de contacto se consultan únicamente en la bandeja privada.
+
+Solicitudes: filtro desplegable por ministerio y estado, paginación de 25, detalle, aprobación, rechazo y reapertura. La revisión compara el estado esperado y registra autor/fecha. Los reintentos del formulario usan una clave de idempotencia para no duplicar solicitud ni notificación.
+
+La migración `202612030001_requests.sql` añade esa recepción y revisión; no expone tablas a anónimos. No se enviaron correos.
