@@ -26,5 +26,8 @@ export function createService(client){return {
   const response=await query.range(page*25,page*25+24);const rows=result(response);return {rows,count:response.count||0};
  },
  async reviewRequest(id,status,expected){reviewTransition(expected,status);const data=result(await client.rpc('review_request',{p_request_id:id,p_status:status,p_expected_status:expected}));return Array.isArray(data)?data[0]:data;},
+ async carousels({page=0}={}){const response=await client.from('carousels').select('id,title,revision,updated_at',{count:'exact'}).order('updated_at',{ascending:false}).order('id',{ascending:false}).range(page*25,page*25+24);return {rows:result(response),count:response.count||0};},
+ async carousel(id){return result(await client.rpc('get_carousel',{p_id:id}));},
+ async saveCarousel(document,revision,key){return result(await client.rpc('save_carousel',{p_document:document,p_expected_revision:revision,p_save_key:key}));},
  async remove(id){return result(await client.rpc('remove_ministry',{p_id:id}));}
 };}

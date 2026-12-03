@@ -47,3 +47,13 @@ Migración activity_request_workflow aplicada en Supabase. 29 pruebas de dominio
 `tests/remote-requests.sql` pasó en PostgreSQL real: recepción/reintento único, separación anónima, aprobación/rechazo/reapertura con autor y fecha, rechazo de revisión concurrente y revocación. Todos sus datos se revirtieron. El piloto HTTP anónimo de Escuela Sabática comprueba endpoint real y reintento idempotente; sus datos sintéticos se eliminan de forma acotada al recibo generado. El enlace piloto queda privado, nunca en Git.
 
 La interfaz de directorio/fotografías y el transporte de correo siguen pendientes. La outbox permanece pending; un recibo sólo confirma que la solicitud quedó registrada para revisión.
+
+## Editor de carruseles — 3 de diciembre de 2026
+
+Migración `carousel_editor` aplicada. Suite PostgreSQL local y 39 pruebas de dominio/DOM aprobadas. Revisión independiente detectó lectura truncada a 1000 diapositivas y ajuste del pie que omitía el tamaño mínimo: ambos corregidos con regresiones.
+
+La prueba remota `remote-carousel-smoke.sql` pasó: guardado/reintento idempotente, recuperación ordenada de 1001 diapositivas mediante JSON escalar, rechazo de revisión obsoleta, escritura directa, lectura/guardado de usuario externo y anónimo. Datos sintéticos revertidos. Las solicitudes existentes se preservan.
+
+Prueba local del editor con datos ficticios en navegador: añadir, editar, guardar, vista previa y controles de exportación. El exportador real generó un PNG y un ZIP que se inspeccionaron: cada PNG mide 1080 × 1440; el ZIP conserva nombre/orden y supera verificación CRC. Móvil 390 px sin desbordamiento horizontal. La prueba local no sustituye un recorrido de guardado HTTP con la sesión real del usuario.
+
+Advisors revisados: avisos de funciones privilegiadas son accesos intencionales con comprobación de pertenencia/token dentro del cuerpo. Las dos tablas privadas sin políticas deniegan acceso por diseño. Sigue desactivada la comprobación de contraseñas filtradas; no se cambió el plan ni se activaron servicios de pago. El directorio/fotografía y la entrega de correo continúan pendientes.

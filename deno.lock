@@ -4,6 +4,7 @@
     "npm:@electric-sql/pglite@0.3.14": "0.3.14",
     "npm:@supabase/supabase-js@2.89.0": "2.89.0",
     "npm:esbuild@0.25.12": "0.25.12",
+    "npm:fflate@0.8.2": "0.8.2",
     "npm:happy-dom@20.8.4": "20.8.4"
   },
   "npm": {
@@ -238,6 +239,9 @@
       "scripts": true,
       "bin": true
     },
+    "fflate@0.8.2": {
+      "integrity": "sha512-cPJU47OaAoCbg0pBvzsgpTPhmhqI5eJjh/JIu8tPj5q+T7iLvW/JAYUqmE7KOB4R1ZyEhzBaIQpQpardBF5z8A=="
+    },
     "happy-dom@20.8.4": {
       "integrity": "sha512-GKhjq4OQCYB4VLFBzv8mmccUadwlAusOZOI7hC1D9xDIT5HhzkJK17c4el2f6R6C715P9xB4uiMxeKUa2nHMwQ==",
       "dependencies": [
@@ -270,6 +274,7 @@
       "dependencies": [
         "npm:@supabase/supabase-js@2.89.0",
         "npm:esbuild@0.25.12",
+        "npm:fflate@0.8.2",
         "npm:happy-dom@20.8.4"
       ]
     }

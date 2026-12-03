@@ -2,7 +2,7 @@
 
 Base PostgreSQL para Supabase: 22 ministerios editables, equipo con roles, directorio reutilizable, formularios independientes, solicitudes, fototeca privada y cola de notificaciones. Idioma español; zona operativa America/Santo_Domingo.
 
-**Estado al 3 de diciembre de 2026:** infraestructura Supabase aplicada, 22 ministerios y dos administradores activos. Aplicación de acceso y gestión de ministerios implementada: selección desplegable, alta, edición, responsables, disponibilidad, archivo/eliminación y modos claro/oscuro. Aplicación publicada y despliegue `ready` verificado en [ozama-studio.netlify.app](https://ozama-studio.netlify.app). Publicación manual; GitHub todavía no activa despliegues automáticos. Ya hay formularios individuales y bandeja de solicitudes con aprobación/rechazo. El transporte de correo sigue pendiente. Este repositorio no contiene datos de usuarios ni fotografías personales.
+**Estado al 3 de diciembre de 2026:** infraestructura Supabase aplicada, 22 ministerios y dos administradores activos. Aplicación de acceso y gestión de ministerios implementada: selección desplegable, alta, edición, responsables, disponibilidad, archivo/eliminación y modos claro/oscuro. Aplicación publicada y despliegue `ready` verificado en [ozama-studio.netlify.app](https://ozama-studio.netlify.app). Publicación manual; GitHub todavía no activa despliegues automáticos. Ya hay formularios individuales y bandeja de solicitudes con aprobación/rechazo. El editor de carruseles permite añadir, duplicar, ordenar y quitar diapositivas, guardar y exportar PNG/ZIP. El transporte de correo sigue pendiente. Este repositorio no contiene datos de usuarios ni fotografías personales.
 
 ## Archivos
 
@@ -19,7 +19,7 @@ Instalar Deno 2 y ejecutar `deno task test`. La primera ejecución descarga úni
 
 ## Seguridad
 
-Usuarios anónimos sólo ejecutan `get_ministry_form` y `submit_request` con un token vigente. No pueden leer tablas. Usuarios autenticados sin pertenencia activa tampoco pueden leer datos. Administradores gestionan equipo y ministerios; editores gestionan solicitudes y directorio. La pertenencia se consulta en la base, no en metadatos modificables del usuario.
+Usuarios anónimos sólo ejecutan `get_ministry_form`, `submit_request` y `submit_activity_request` con un token vigente. No pueden leer tablas. Usuarios autenticados sin pertenencia activa tampoco pueden leer datos. Administradores gestionan equipo y ministerios; editores gestionan solicitudes y directorio. La pertenencia se consulta en la base, no en metadatos modificables del usuario.
 
 El bucket `participant-photos` es privado: JPEG/PNG/WebP, hasta 5 MiB por archivo. Sólo equipo activo puede cargar/leer. Usar rutas UUID, sin nombres ni correos. Una URL firmada debe ser temporal (recomendación 60 segundos). No incluir `service_role` en el navegador.
 
@@ -35,7 +35,7 @@ Las solicitudes conservan su ministerio de origen: no se pueden eliminar ni reas
 
 Código en `src/`, publicación exclusivamente desde `web/`. `npm install && npm run build` con Node 22, o `deno install --allow-scripts=npm:esbuild && deno task build`. El archivo `web/assets/app.js` se genera y está excluido de Git. El cliente usa sólo una clave publicable; la autorización sigue en Supabase RLS.
 
-Pruebas: `deno task test:ui` (29 pruebas) y `deno task test` (integración PostgreSQL local). Los roles reales de ambas cuentas ya fueron probados por SQL. El login con sus contraseñas y las operaciones HTTP autenticadas requieren una sesión del usuario; no se solicitaron ni leyeron contraseñas.
+Pruebas: `deno task test:ui` (39 pruebas) y `deno task test` (integración PostgreSQL local). Los roles reales de ambas cuentas ya fueron probados por SQL. El login con sus contraseñas y las operaciones HTTP autenticadas requieren una sesión del usuario; no se solicitaron ni leyeron contraseñas.
 
 La interfaz permite elegir ministerios desde una lista. Escribir un nombre sólo se requiere para crear o renombrar un ministerio.
 
@@ -46,3 +46,11 @@ Administración: en Ministerios, Opciones → Enlace de solicitud. Generar, copi
 Solicitudes: filtro desplegable por ministerio y estado, paginación de 25, detalle, aprobación, rechazo y reapertura. La revisión compara el estado esperado y registra autor/fecha. Los reintentos del formulario usan una clave de idempotencia para no duplicar solicitud ni notificación.
 
 La migración `202612030001_requests.sql` añade esa recepción y revisión; no expone tablas a anónimos. No se enviaron correos.
+
+## Carruseles
+
+Entrar con cuenta del equipo → Carruseles → Nuevo carrusel → Añadir diapositiva. Editar título, contenido, pie, composición y paleta. Subir/Bajar cambia el orden; Duplicar crea otra diapositiva independiente. Guardar conserva todo en Supabase; al salir se avisa de cambios pendientes. Descargar imágenes ZIP exporta el conjunto, o descargar un PNG individual de 1080 × 1440. Un texto demasiado largo bloquea esa exportación con un aviso para dividirlo.
+
+Copiar actividad aprobada permite elegir una solicitud desde una lista; sólo copia título, fecha/hora, lugar y nombre del ministerio. No incluye nombres ni correos de contacto. El editor actual usa composiciones tipográficas y el logotipo original; todavía no incluye fotografías ni generación creativa automática.
+
+`202612030002_carousels.sql` agrega tablas privadas por RLS y RPC de lectura completa y guardado atómico con revisión y clave de reintento. `tests/remote-carousel-smoke.sql` verifica 1001 diapositivas sin truncar, permisos y conflicto concurrente, con rollback. No hay un número fijo de diapositivas; el documento tiene límite práctico de 1 MB y el ZIP de 100 MiB.

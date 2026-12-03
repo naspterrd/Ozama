@@ -68,3 +68,10 @@ Deno.test('elige ministerio desde lista sin escribir y guarda identificador en U
 Deno.test('salir desmonta la bandeja e impide mostrar su respuesta tardía',async()=>{
  let finish;const t=setup({requests:()=>new Promise(r=>finish=r)});await tick();t.root.querySelector('#nav-requests').click();t.emit('SIGNED_OUT',null);await tick();finish({rows:[{payload:{title:'Contacto reservado'}}],count:1});await tick();a.ok(t.root.querySelector('#login-form'));a.doesNotMatch(t.root.textContent,/Contacto reservado/);t.app.destroy();
 });
+
+Deno.test('el editor integrado avisa de cambios y se borra al cerrar sesión',async()=>{
+ const t=setup({carousels:async()=>({rows:[],count:0})});await tick();t.root.querySelector('#nav-carousels').click();await tick();
+ t.root.querySelector('[data-new-carousel]').click();t.w.confirm=()=>false;t.root.querySelector('.module-nav button').click();
+ a.ok(t.root.querySelector('[data-add-slide]'),'Conserva cambios si cancela salir');
+ t.emit('SIGNED_OUT',null);await tick();a.equal(t.root.querySelector('[data-add-slide]'),null);a.ok(t.root.querySelector('#login-form'));t.app.destroy();
+});

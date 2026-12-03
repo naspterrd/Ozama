@@ -2,11 +2,11 @@
 
 ## 1. Acceso y costo
 
-Estado actual: Supabase conectado y proyecto `ozama-studio` operativo dentro de la organización OZAMA STUDIO en Free. Las dos migraciones y el receptor privado ya están aplicados; no volver a ejecutarlos. Usuarios Auth ya creados y vinculados como administradores; interfaz de login y ministerios implementada. Faltan prueba de login real, formularios públicos, fototeca en interfaz y transporte de correo. Las instrucciones siguientes sirven para reproducir la instalación en otro proyecto.
+Estado actual: Supabase conectado y proyecto `ozama-studio` operativo dentro de la organización OZAMA STUDIO en Free. Las cuatro migraciones y el receptor privado ya están aplicados; no volver a ejecutarlos. Usuarios Auth ya creados y vinculados como administradores; interfaz de login y ministerios implementada. Formularios, bandeja y editor de carruseles ya implementados; falta fototeca en interfaz y transporte de correo. Las instrucciones siguientes sirven para reproducir la instalación en otro proyecto.
 
 Conectar Supabase desde el directorio de plugins de ChatGPT (no compartir contraseñas ni claves por chat). Elegir el proyecto dedicado OZAMA STUDIO o crearlo en una organización **Free**, desde el panel; guardar contraseña en un gestor. Antes de crear, confirmar los cupos gratuitos disponibles. No habilitar Pro, complementos, dominio personalizado ni funciones de imagen de pago.
 
-GitHub dispone de un repositorio público vacío identificado durante la preparación; sólo publicar los archivos versionados. Los datos iniciales están fuera de Git en `.private/`. Netlify conectado, pero los sitios encontrados pertenecen a otros productos; no reutilizarlos automáticamente. No se creó un sitio ni se cambió una suscripción.
+Código en `naspterrd/Ozama` (público); sólo se publica `web/` en https://ozama-studio.netlify.app. Los datos iniciales están fuera de Git en `.private/`. Despliegue manual por API; aún no hay publicación automática desde GitHub. Plan gratuito sin cambios de suscripción.
 
 Esta entrega no consume servicios remotos de pago. Los cupos gratuitos son límites, no una promesa de capacidad ilimitada. Supervisar almacenamiento, transferencia y uso desde los paneles. Si un límite se acerca, pausar cargas o servicio; no ampliar automáticamente.
 
@@ -16,8 +16,9 @@ En un proyecto nuevo y dedicado, abrir SQL Editor como propietario:
 
 1. Ejecutar `202612020001_core.sql` completo (transacción).
 2. Ejecutar `202612020002_ministries.sql` completo (transacción).
-3. Si se usa CLI Supabase, vincular el proyecto en una terminal local autenticada y ejecutar `supabase db push` en vez de SQL Editor. Elegir **un** método. Estos archivos no se deben ejecutar dos veces; el CLI lleva historial.
-4. Verificar que ambos terminaron sin errores. No aplicarlos a una base ajena ni volver a ejecutar parcialmente una migración fallida.
+3. Ejecutar después `202612030001_requests.sql` y `202612030002_carousels.sql`.
+4. Si se usa CLI Supabase, vincular el proyecto en una terminal local autenticada y ejecutar `supabase db push` en vez de SQL Editor. Elegir **un** método. Estos archivos no se deben ejecutar dos veces; el CLI lleva historial.
+5. Verificar que todos terminaron sin errores. No aplicarlos a una base ajena ni volver a ejecutar parcialmente una migración fallida.
 
 ## 3. Usuarios iniciales y correo
 
@@ -29,12 +30,12 @@ La conexión actual no ofrece operaciones de administración de usuarios Auth. N
 
 ## 4. Formularios por ministerio
 
-Desde una sesión autenticada de administrador llamar `rotate_form_link(p_ministry_id)`. Devuelve el token **una sola vez**; copiarlo por canal privado. La base genera un enlace lógico independiente por ministerio; la ruta web se podrá usar cuando exista el frontend. No hay formulario HTML publicado en esta entrega.
+Desde una sesión autenticada de administrador llamar `rotate_form_link(p_ministry_id)`. Devuelve el token **una sola vez**; copiarlo por canal privado. En la aplicación: Ministerios → Opciones → Enlace de solicitud. La ruta pública usa `#solicitud=TOKEN`, sin poner el token en una ruta o consulta enviada al servidor.
 
 RPC anónimas:
 
 - `get_ministry_form(p_token)`: devuelve sólo nombre del ministerio y campos obligatorios.
-- `submit_request(p_token, p_payload)`: devuelve UUID de recepción, no datos de terceros.
+- `submit_activity_request(p_token, p_payload, p_submission_key)`: devuelve UUID de recepción, con reintento idempotente. `submit_request` queda como compatibilidad.
 
 Ejemplo de payload sin datos reales:
 
@@ -74,8 +75,8 @@ No declarar piloto listo hasta completar esta lista contra la instancia real.
 
 ## 7. Publicación y respaldo
 
-Cuando exista frontend: crear sitio nuevo Netlify Free, seleccionar repositorio y configuración real de compilación. Configurar URL Supabase y clave publicable únicamente; RLS es obligatoria incluso con esa clave. No publicar `.private/`, originales ni respaldos. Los secretos de backend se introducen en el panel seguro de funciones, no en variables expuestas al navegador. No activar Netlify Forms: las solicitudes pertenecen a Supabase.
+Para reproducir en otro proyecto: crear sitio Netlify Free y usar la compilación de `netlify.toml` (`npm run build`, publicación `web`). Configurar URL Supabase y clave publicable únicamente; RLS es obligatoria incluso con esa clave. No publicar `.private/`, originales ni respaldos. Los secretos de backend se introducen en el panel seguro de funciones, no en variables expuestas al navegador. No activar Netlify Forms: las solicitudes pertenecen a Supabase.
 
-Antes de publicar comprobar en Netlify el plan/cupos de la cuenta elegida; las conexiones duplicadas encontradas no autorizan elegir un sitio diferente. No se entrega `netlify.toml` ficticio porque aún no hay aplicación ni directorio de compilación.
+Antes de publicar comprobar en Netlify el plan/cupos de la cuenta elegida; las conexiones duplicadas encontradas no autorizan elegir un sitio diferente. El sitio actual ya tiene aplicación y configuración verificada.
 
 Respaldo gratuito manual: exportar PostgreSQL con CLI/pg_dump autenticado en terminal segura y descargar objetos por Storage API; guardar ambos cifrados fuera de Git y comprobar una restauración en entorno aislado. Un dump SQL no contiene los binarios de Storage. No se configuró respaldo automático ni recuperación a punto en el tiempo.
