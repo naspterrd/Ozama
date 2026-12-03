@@ -29,3 +29,13 @@ No se publicaron formularios web, ni se generaron enlaces reales para distribuci
 Los chequeos de seguridad, rendimiento y salud terminaron; no reportaron hallazgos críticos. Quedan avisos sobre funciones con privilegios controlados accesibles a anónimos/autenticados: los dos puntos de formulario requieren token, y las operaciones administrativas comprueban pertenencia y rol dentro de la función. Son accesos intencionales; no se cambió a SECURITY INVOKER porque impediría la recepción sin exponer tablas. Referencias: [funciones anónimas](https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable) y [funciones autenticadas](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable).
 
 Hay también [políticas de lectura superpuestas](https://supabase.com/docs/guides/database/database-linter?lint=0006_multiple_permissive_policies) en tres tablas: lectura de equipo y gestión de administrador. Es un aviso de rendimiento; ambas rutas exigen pertenencia activa. No se afirma que el informe esté libre de advertencias.
+
+## Actualización del 3 de diciembre
+
+Ambos usuarios iniciales existen en Auth, están confirmados y quedaron vinculados como administradores activos. Se verificaron sus permisos SQL reales, incluida una prueba temporal de editor sin escalamiento, con rollback.
+
+Frontend: 14 pruebas de dominio/DOM aprobadas; validan rechazo sin sesión, cuenta externa, errores de acceso, formularios, XSS como texto, rol editor, cargas tardías y carrera de logout, foco tras confirmar y selección de ministerio por identificador sin escribir. La lista desplegable se actualiza tras crear un ministerio. Compilación aprobada; paquete web revisado sin contactos iniciales ni credenciales privilegiadas. Sólo se publica `web/`.
+
+Revisión visual del acceso en escritorio 1280×800 y móvil 390×844, claro/oscuro. Login real con contraseña todavía pendiente; no afirmar piloto completo ni carga real de fotografías ni entrega SMTP.
+
+Publicación final: Netlify reportó `ready` en producción, sitio https://ozama-studio.netlify.app. La versión publicada incluye el selector desplegable solicitado. Despliegue manual por API con sesión CLI existente, sin mostrar ni guardar credenciales. No está enlazado aún el despliegue automático desde GitHub.

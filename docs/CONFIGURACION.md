@@ -2,7 +2,7 @@
 
 ## 1. Acceso y costo
 
-Estado actual: Supabase conectado y proyecto `ozama-studio` operativo dentro de la organización OZAMA STUDIO en Free. Las dos migraciones y el receptor privado ya están aplicados; no volver a ejecutarlos. Faltan usuarios Auth, interfaz y transporte de correo. Las instrucciones siguientes sirven para reproducir la instalación en otro proyecto.
+Estado actual: Supabase conectado y proyecto `ozama-studio` operativo dentro de la organización OZAMA STUDIO en Free. Las dos migraciones y el receptor privado ya están aplicados; no volver a ejecutarlos. Usuarios Auth ya creados y vinculados como administradores; interfaz de login y ministerios implementada. Faltan prueba de login real, formularios públicos, fototeca en interfaz y transporte de correo. Las instrucciones siguientes sirven para reproducir la instalación en otro proyecto.
 
 Conectar Supabase desde el directorio de plugins de ChatGPT (no compartir contraseñas ni claves por chat). Elegir el proyecto dedicado OZAMA STUDIO o crearlo en una organización **Free**, desde el panel; guardar contraseña en un gestor. Antes de crear, confirmar los cupos gratuitos disponibles. No habilitar Pro, complementos, dominio personalizado ni funciones de imagen de pago.
 

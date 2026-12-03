@@ -2,7 +2,7 @@
 
 Base PostgreSQL para Supabase: 22 ministerios editables, equipo con roles, directorio reutilizable, formularios independientes, solicitudes, fototeca privada y cola de notificaciones. Idioma español; zona operativa America/Santo_Domingo.
 
-**Estado al 2 de diciembre de 2026:** proyecto Supabase creado en plan Free; ambas migraciones aplicadas. Verificados 22 ministerios, RLS, configuración de receptor privada y bucket privado. Pruebas locales con PGlite y pruebas SQL transaccionales en PostgreSQL 17 remoto aprobadas. Los dos usuarios Auth aún deben crearse desde el panel; no hay aplicación web ni transporte de correo configurados. Este repositorio no contiene usuarios reales, fotografías ni datos de contacto.
+**Estado al 3 de diciembre de 2026:** infraestructura Supabase aplicada, 22 ministerios y dos administradores activos. Aplicación de acceso y gestión de ministerios implementada: selección desplegable, alta, edición, responsables, disponibilidad, archivo/eliminación y modos claro/oscuro. Aplicación publicada y despliegue `ready` verificado en [ozama-studio.netlify.app](https://ozama-studio.netlify.app). Publicación manual; GitHub todavía no activa despliegues automáticos. No hay aún interfaz de solicitudes públicas ni transporte de correo. Este repositorio no contiene datos de usuarios ni fotografías personales.
 
 ## Archivos
 
@@ -30,3 +30,11 @@ El correo receptor está en un esquema privado; cada envío válido crea una ent
 Los campos base obligatorios son título, fecha/hora con zona, lugar, nombre y correo de contacto. `form_links.required_fields` permite añadir campos obligatorios de texto por ministerio. Los participantes y fotos se reutilizan internamente sin publicar el directorio.
 
 Las solicitudes conservan su ministerio de origen: no se pueden eliminar ni reasignar mediante la API, tampoco como administrador de aplicación. Para retirarlas de la agenda se usa el estado `archivada`. Una eliminación excepcional de datos debe hacerse por el propietario de base con un procedimiento revisado.
+
+## Aplicación
+
+Código en `src/`, publicación exclusivamente desde `web/`. `npm install && npm run build` con Node 22, o `deno install --allow-scripts=npm:esbuild && deno task build`. El archivo `web/assets/app.js` se genera y está excluido de Git. El cliente usa sólo una clave publicable; la autorización sigue en Supabase RLS.
+
+Pruebas: `deno task test:ui` (14 pruebas) y `deno task test` (integración PostgreSQL local). Los roles reales de ambas cuentas ya fueron probados por SQL. El login con sus contraseñas y las operaciones HTTP autenticadas requieren una sesión del usuario; no se solicitaron ni leyeron contraseñas.
+
+La interfaz permite elegir ministerios desde una lista. Escribir un nombre sólo se requiere para crear o renombrar un ministerio.

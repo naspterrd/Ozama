@@ -1,0 +1,1 @@
+try{const saved=localStorage.getItem('ozama-theme');document.documentElement.dataset.mode=['light','dark'].includes(saved)?saved:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}catch{document.documentElement.dataset.mode='light';}

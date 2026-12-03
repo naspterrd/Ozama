@@ -7,3 +7,8 @@ fotografias-originales/*
 node_modules/
 .supabase/
 .DS_Store
+
+.netlify/
+.hallmark/screenshots/
+web/assets/app.js
+.hallmark/
